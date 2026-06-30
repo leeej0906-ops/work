@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>주간 운동 기록</title>
+<style>
+  :root {
+    --bg: #F2EFE6;
+    --surface: #FFFFFF;
+    --ink: #2B3A2A;
+    --ink-soft: #5F6B5A;
+    --border: #DCD7C8;
+    --forest: #1D9E75;
+    --steel: #378ADD;
+    --ember: #D85A30;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 32px 16px 80px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .sub {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin: 0 0 24px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  .card-title {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin: 0 0 14px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  select, input {
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0 10px;
+    font-size: 14px;
+    background: #FCFCFA;
+    color: var(--ink);
+  }
+  select:focus, input:focus {
+    outline: none;
+    border-color: var(--forest);
+    box-shadow: 0 0 0 2px rgba(29, 158, 117, 0.15);
+  }
+  button {
+    width: 100%;
+    height: 40px;
+    border: none;
+    border-radius: var(--radius);
+    background: var(--forest);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  button:hover { background: #178463; }
+  button:active { transform: scale(0.99); }
+
+  .metric-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .metric-label {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin: 0 0 6px;
+  }
+  .metric-value {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0;
+  }
+  .metric-unit {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+
+  .chart-box {
+    position: relative;
+    height: 240px;
+    margin-bottom: 12px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 0;
+  }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  .log-list { display: flex; flex-direction: column; gap: 6px; }
+  .log-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    background: #FCFCFA;
+  }
+  .log-left { display: flex; align-items: center; gap: 8px; }
+  .log-date { color: #9C988A; }
+  .log-detail { color: var(--ink-soft); }
+
+  .notice {
+    font-size: 12px;
+    color: var(--ink-soft);
+    background: #FFF8E8;
+    border: 1px solid #EFD9A0;
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-bottom: 24px;
+  }
+
+  .period-toggle {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .period-btn {
+    width: auto;
+    height: 30px;
+    padding: 0 14px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--surface);
+    color: var(--ink-soft);
+    border: none;
+    border-right: 1px solid var(--border);
+    border-radius: 0;
+  }
+  .period-btn:last-child { border-right: none; }
+  .period-btn:hover { background: #F2EFE6; }
+  .period-btn.active {
+    background: var(--forest);
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>주간 운동 기록</h1>
+  <p class="sub">등산 · 걷기 · 뛰기 — 거리 / 걸음수 / 칼로리 / 심박수</p>
+
+  <div class="notice">
+    이 페이지는 누구나 조회할 수 있는 공유 기록장이에요. 추가한 기록은 모두에게 똑같이 보입니다. 본인 기록만 비공개로 관리하려면 계정 로그인 기능이 추가로 필요해요.
+  </div>
+
+  <div class="card">
+    <p class="card-title">새 기록 추가</p>
+    <div class="form-grid">
+      <select id="f-type">
+        <option value="hiking">등산</option>
+        <option value="walking">걷기</option>
+        <option value="running">뛰기</option>
+      </select>
+      <input type="date" id="f-date" />
+      <input type="number" id="f-distance" placeholder="거리 (km)" step="0.1" min="0" />
+      <input type="number" id="f-steps" placeholder="걸음수" step="100" min="0" />
+      <input type="number" id="f-cal" placeholder="칼로리 (kcal)" step="10" min="0" />
+      <input type="number" id="f-hr" placeholder="평균 심박수 (bpm)" step="1" min="0" />
+    </div>
+    <button id="add-btn">기록 추가</button>
+  </div>
+
+  <div class="metric-row" id="metric-row"></div>
+
+  <div class="card">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+      <p class="card-title" style="margin:0;">거리 추이</p>
+      <div class="period-toggle" id="period-toggle">
+        <button type="button" data-period="day" class="period-btn">일간</button>
+        <button type="button" data-period="week" class="period-btn">주간</button>
+        <button type="button" data-period="month" class="period-btn">월간</button>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="chart" role="img" aria-label="기간별 활동 종류별 거리 변화를 보여주는 꺾은선 그래프">거리 데이터</canvas>
+    </div>
+    <div class="legend" id="legend-row"></div>
+  </div>
+
+  <div class="card">
+    <p class="card-title">최근 기록</p>
+    <div class="log-list" id="log-list"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const ACT = {
+  hiking: { label: '등산', color: '#1D9E75' },
+  walking: { label: '걷기', color: '#378ADD' },
+  running: { label: '뛰기', color: '#D85A30' }
+};
+
+const STORAGE_KEY = 'workout-entries-v1';
+const DEFAULT_ENTRIES = [
+  { type: 'hiking', date: '2026-06-21', distance: 8.2, steps: 12500, cal: 620, hr: 118 },
+  { type: 'walking', date: '2026-06-23', distance: 3.1, steps: 4300, cal: 180, hr: 95 },
+  { type: 'running', date: '2026-06-25', distance: 5.0, steps: 6800, cal: 410, hr: 152 },
+  { type: 'walking', date: '2026-06-27', distance: 2.4, steps: 3200, cal: 140, hr: 92 },
+  { type: 'hiking', date: '2026-06-29', distance: 6.5, steps: 9800, cal: 510, hr: 122 }
+];
+
+async function loadEntries() {
+  try {
+    const result = await window.storage.get(STORAGE_KEY, true);
+    if (result && result.value) return JSON.parse(result.value);
+  } catch (e) {
+    console.log('저장된 기록이 없거나 불러오기에 실패해 기본값을 사용합니다:', e);
+  }
+  try {
+    await window.storage.set(STORAGE_KEY, JSON.stringify(DEFAULT_ENTRIES), true);
+  } catch (e) {
+    console.log('초기값 저장 실패(조회 전용으로 계속 진행):', e);
+  }
+  return DEFAULT_ENTRIES;
+}
+
+async function saveEntries() {
+  try {
+    const result = await window.storage.set(STORAGE_KEY, JSON.stringify(entries), true);
+    if (!result) console.error('저장 실패');
+  } catch (e) {
+    console.error('저장 실패:', e);
+  }
+}
+
+let entries = [];
+let currentPeriod = 'week';
+
+function getDayKey(dateStr) {
+  return dateStr;
+}
+
+function getWeekKey(dateStr) {
+  const d = new Date(dateStr);
+  const day = (d.getDay() + 6) % 7;
+  const monday = new Date(d);
+  monday.setDate(d.getDate() - day);
+  return monday.toISOString().slice(0, 10);
+}
+
+function getMonthKey(dateStr) {
+  return dateStr.slice(0, 7) + '-01';
+}
+
+function getPeriodKey(dateStr, period) {
+  if (period === 'day') return getDayKey(dateStr);
+  if (period === 'month') return getMonthKey(dateStr);
+  return getWeekKey(dateStr);
+}
+
+function formatPeriodLabel(key, period) {
+  const d = new Date(key);
+  if (period === 'day') return `${d.getMonth() + 1}/${d.getDate()}`;
+  if (period === 'month') return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}`;
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+
+function fmt(n, digits = 0) {
+  return Number(n).toLocaleString('ko-KR', { maximumFractionDigits: digits, minimumFractionDigits: digits });
+}
+
+let chart;
+
+function render() {
+  entries.sort((a, b) => a.date.localeCompare(b.date));
+
+  const weekKeys = [...new Set(entries.map(e => getWeekKey(e.date)))].sort();
+  const byWeekType = {};
+  weekKeys.forEach(w => byWeekType[w] = { hiking: 0, walking: 0, running: 0 });
+  entries.forEach(e => { byWeekType[getWeekKey(e.date)][e.type] += e.distance; });
+
+  const latestWeek = weekKeys[weekKeys.length - 1];
+  const thisWeek = entries.filter(e => getWeekKey(e.date) === latestWeek);
+  const totalDist = thisWeek.reduce((s, e) => s + e.distance, 0);
+  const totalSteps = thisWeek.reduce((s, e) => s + e.steps, 0);
+  const totalCal = thisWeek.reduce((s, e) => s + e.cal, 0);
+  const avgHr = thisWeek.length ? thisWeek.reduce((s, e) => s + e.hr, 0) / thisWeek.length : 0;
+
+  document.getElementById('metric-row').innerHTML = `
+    <div class="metric">
+      <p class="metric-label">이번 주 거리</p>
+      <p class="metric-value">${fmt(totalDist, 1)}<span class="metric-unit"> km</span></p>
+    </div>
+    <div class="metric">
+      <p class="metric-label">걸음수</p>
+      <p class="metric-value">${fmt(totalSteps)}</p>
+    </div>
+    <div class="metric">
+      <p class="metric-label">칼로리</p>
+      <p class="metric-value">${fmt(totalCal)}<span class="metric-unit"> kcal</span></p>
+    </div>
+    <div class="metric">
+      <p class="metric-label">평균 심박수</p>
+      <p class="metric-value">${fmt(avgHr)}<span class="metric-unit"> bpm</span></p>
+    </div>
+  `;
+
+  document.getElementById('legend-row').innerHTML = Object.values(ACT).map(v =>
+    `<span><span class="dot" style="background:${v.color};"></span>${v.label}</span>`
+  ).join('');
+
+  const periodKeys = [...new Set(entries.map(e => getPeriodKey(e.date, currentPeriod)))].sort();
+  const byPeriodType = {};
+  periodKeys.forEach(k => byPeriodType[k] = { hiking: 0, walking: 0, running: 0 });
+  entries.forEach(e => { byPeriodType[getPeriodKey(e.date, currentPeriod)][e.type] += e.distance; });
+
+  const labels = periodKeys.map(k => formatPeriodLabel(k, currentPeriod));
+
+  const datasets = Object.keys(ACT).map(type => ({
+    label: ACT[type].label,
+    data: periodKeys.map(k => Math.round(byPeriodType[k][type] * 10) / 10),
+    borderColor: ACT[type].color,
+    backgroundColor: ACT[type].color + '33',
+    tension: 0.4,
+    fill: false,
+    pointRadius: 4,
+    pointHoverRadius: 6,
+    borderWidth: 2
+  }));
+
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('chart'), {
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: '#E1E0D9' }, title: { display: true, text: 'km' }, beginAtZero: true }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  document.querySelectorAll('.period-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.period === currentPeriod);
+  });
+
+  const recent = [...entries].reverse().slice(0, 6);
+  document.getElementById('log-list').innerHTML = recent.map(e => `
+    <div class="log-row">
+      <span class="log-left">
+        <span class="dot" style="background:${ACT[e.type].color};"></span>
+        <span>${ACT[e.type].label}</span>
+        <span class="log-date">${e.date}</span>
+      </span>
+      <span class="log-detail">${fmt(e.distance, 1)}km · ${fmt(e.steps)}보 · ${fmt(e.cal)}kcal · ${fmt(e.hr)}bpm</span>
+    </div>
+  `).join('');
+}
+
+document.getElementById('period-toggle').addEventListener('click', (ev) => {
+  const btn = ev.target.closest('.period-btn');
+  if (!btn) return;
+  currentPeriod = btn.dataset.period;
+  render();
+});
+
+document.getElementById('add-btn').addEventListener('click', async () => {
+  const btn = document.getElementById('add-btn');
+  const type = document.getElementById('f-type').value;
+  const date = document.getElementById('f-date').value || new Date().toISOString().slice(0, 10);
+  const distance = parseFloat(document.getElementById('f-distance').value) || 0;
+  const steps = parseInt(document.getElementById('f-steps').value) || 0;
+  const cal = parseInt(document.getElementById('f-cal').value) || 0;
+  const hr = parseInt(document.getElementById('f-hr').value) || 0;
+  entries.push({ type, date, distance, steps, cal, hr });
+  btn.textContent = '저장 중…';
+  btn.disabled = true;
+  await saveEntries();
+  btn.textContent = '기록 추가';
+  btn.disabled = false;
+  ['f-distance', 'f-steps', 'f-cal', 'f-hr'].forEach(id => document.getElementById(id).value = '');
+  render();
+});
+
+async function init() {
+  document.getElementById('log-list').innerHTML = '<p style="font-size:13px; color:var(--ink-soft);">기록을 불러오는 중…</p>';
+  try {
+    entries = await loadEntries();
+  } catch (e) {
+    console.log('초기 로드 중 예외 발생, 기본값 사용:', e);
+    entries = DEFAULT_ENTRIES;
+  }
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
